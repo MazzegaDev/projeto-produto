@@ -1,6 +1,6 @@
 <mxfile host="65bd71144e">
     <diagram id="oci-ecommerce-architecture" name="Arquitetura OCI - E-commerce">
-        <mxGraphModel dx="2361" dy="784" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" background="#F8F9FA" math="0" shadow="0">
+        <mxGraphModel dx="2760" dy="653" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" background="#F8F9FA" math="0" shadow="0">
             <root>
                 <mxCell id="0"/>
                 <mxCell id="1" parent="0"/>
@@ -19,16 +19,15 @@
                 <mxCell id="igw" value="&lt;b&gt;Internet Gateway (IGW)&lt;/b&gt;&lt;br&gt;Entrada / Saída Pública" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#3B82F6;fontColor=#1E3A8A;" parent="vcn" vertex="1">
                     <mxGeometry x="10" y="160" width="140" height="50" as="geometry"/>
                 </mxCell>
-                <mxCell id="natgw" value="&lt;b&gt;NAT Gateway&lt;/b&gt;&lt;br&gt;Saída Segura P/ Nuvem" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#3B82F6;fontColor=#1E3A8A;" parent="vcn" vertex="1">
-                    <mxGeometry x="30" y="530" width="140" height="50" as="geometry"/>
-                </mxCell>
                 <mxCell id="subnet_public" value="Sub-rede Pública (10.0.1.0/24)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F0FDF4;strokeColor=#16A34A;strokeWidth=1.5;fontStyle=1;fontColor=#166534;startSize=25;" parent="vcn" vertex="1">
-                    <mxGeometry x="190" y="50" width="530" height="300" as="geometry"/>
+                    <mxGeometry x="190" y="50" width="530" height="300" as="geometry">
+                        <mxRectangle x="190" y="50" width="210" height="30" as="alternateBounds"/>
+                    </mxGeometry>
                 </mxCell>
                 <mxCell id="lb" value="&lt;b&gt;OCI Load Balancer&lt;/b&gt;&lt;br&gt;(IP Público / Porta 80 / 443)&lt;br&gt;&lt;i&gt;Distribui requisições Web&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#22C55E;fontColor=#14532D;" parent="subnet_public" vertex="1">
                     <mxGeometry x="20" y="100" width="160" height="70" as="geometry"/>
                 </mxCell>
-                <mxCell id="vm" value="&lt;b&gt;VM Compute Instance&lt;/b&gt;&lt;br&gt;(Ubuntu / Oracle Linux)&lt;br&gt;IP Privado: 10.0.1.x&lt;hr&gt;&lt;b&gt;Nginx&lt;/b&gt; (Proxy Reverso :80)&lt;br&gt;&lt;b&gt;PM2 Process Manager:&lt;/b&gt;&lt;br&gt;• &lt;i&gt;ecommerce-web&lt;/i&gt; (Node.js :5000)&lt;br&gt;• &lt;i&gt;pedido-consumer&lt;/i&gt; (Worker Fila)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;fontColor=#713F12;align=center;" parent="subnet_public" vertex="1">
+                <mxCell id="vm" value="&lt;b&gt;VM Compute Instance&lt;/b&gt;&lt;br&gt;(Ubuntu / Oracle Linux)&lt;br&gt;IP:&amp;nbsp;http://147.15.115.103/&lt;hr&gt;&lt;b&gt;Nginx&lt;/b&gt; (Proxy Reverso :80)&lt;br&gt;&lt;b&gt;PM2 Process Manager:&lt;/b&gt;&lt;br&gt;• &lt;i&gt;ecommerce-web&lt;/i&gt; (Node.js :5000)&lt;br&gt;•queue-pedidos recebe o JSON contendo os dados do pedido&lt;br&gt;•pedido-consumer: consome os pedidos na fila em long-polling (1 mensagem por vez) e dispara o email de confirmação&lt;br&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF9C3;strokeColor=#CA8A04;fontColor=#713F12;align=center;" parent="subnet_public" vertex="1">
                     <mxGeometry x="250" y="50" width="220" height="220" as="geometry"/>
                 </mxCell>
                 <mxCell id="flow_lb_vm" value="2. Proxy Reverso" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#16A34A;strokeWidth=2;fontColor=#166534;" parent="subnet_public" source="lb" target="vm" edge="1">
@@ -58,7 +57,7 @@
                     <mxGeometry x="40" y="60" width="230" height="150" as="geometry"/>
                 </mxCell>
                 <mxCell id="queue" value="&lt;b&gt;OCI Queue Service (Fila)&lt;/b&gt;&lt;br&gt;&lt;b&gt;Fila:&lt;/b&gt; queue-pedidos&lt;hr&gt;Mensageria assíncrona desacoplada:&lt;br&gt;Recebe eventos de novos pedidos&lt;br&gt;(Número, Itens, Total, E-mail)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E0E7FF;strokeColor=#6366F1;fontColor=#3730A3;" parent="managed_services" vertex="1">
-                    <mxGeometry x="60" y="280" width="230" height="150" as="geometry"/>
+                    <mxGeometry x="70" y="290" width="230" height="150" as="geometry"/>
                 </mxCell>
                 <mxCell id="email" value="&lt;b&gt;OCI Email Delivery&lt;/b&gt;&lt;br&gt;&lt;b&gt;Host:&lt;/b&gt; smtp.email.sa-saopaulo-1...&lt;br&gt;&lt;b&gt;Porta:&lt;/b&gt; 587 (TLS)&lt;hr&gt;&lt;b&gt;Remetente Aprovado:&lt;/b&gt;&lt;br&gt;naoresponda@lojafullstacksistemas.com.br&lt;br&gt;Disparo automático pós-consumo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#EC4899;fontColor=#9D174D;" parent="managed_services" vertex="1">
                     <mxGeometry x="25" y="480" width="230" height="160" as="geometry"/>
@@ -72,15 +71,16 @@
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="flow_vm_queue" value="5. PutMessage (Novo Pedido)&#10;Publicação assíncrona na fila" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6366F1;strokeWidth=2;fontColor=#3730A3;" parent="oci_region" source="vm" target="queue" edge="1">
-                    <mxGeometry relative="1" as="geometry">
+                    <mxGeometry x="0.5294" y="30" relative="1" as="geometry">
                         <Array as="points">
                             <mxPoint x="780" y="270"/>
                             <mxPoint x="780" y="370"/>
                         </Array>
+                        <mxPoint as="offset"/>
                     </mxGeometry>
                 </mxCell>
                 <mxCell id="flow_consumer_queue" value="6. Polling (Get &amp; Delete)&#10;Worker PM2 consome mensagens" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#818CF8;strokeWidth=2;dashed=1;fontColor=#312E81;" parent="oci_region" source="queue" target="vm" edge="1">
-                    <mxGeometry x="-0.0303" y="-30" relative="1" as="geometry">
+                    <mxGeometry x="-0.2941" relative="1" as="geometry">
                         <Array as="points">
                             <mxPoint x="800" y="410"/>
                             <mxPoint x="800" y="310"/>
